@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mina</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="decor.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <!-- Ambient Fireflies + Unique Falling Violet Petals -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft Vignette, Subtle Film Grain & Beat Flash -->
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div id="beat-flash" class="beat-flash" aria-hidden="true"></div>
+
+  <!-- Upgraded Unlock Explosion -->
+  <div id="unlock-portal" class="unlock-portal" aria-hidden="true">
+    <span class="portal-ring ring-1"></span>
+    <span class="portal-ring ring-2"></span>
+  </div>
+
+  <!-- 1. Loading Screen -->
+  <section id="loader-screen" class="screen active" aria-label="Loading memories">
+    <div class="loader-card">
+      <p class="eyebrow">Mina Archive</p>
+      <h1>Loading memories</h1>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="loader-meta">
+        <span id="progress-label">0%</span>
+        <button id="skip-loader-btn" type="button" class="ghost-btn">Skip</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Passcode Lock Screen -->
+  <section id="lock-screen" class="screen" aria-label="Passcode lock screen">
+    <div id="lock-wrap" class="lock-wrap">
+      <p id="lock-time" class="lock-time"></p>
+      <h2>Nǐ hǎo, Mina!</h2>
+      <p id="lock-date" class="subtitle"></p>
+
+      <div id="pin-dots" class="pin-dots" aria-live="polite">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <p id="lock-error" class="lock-error" role="alert"></p>
+
+      <div class="keypad" role="group" aria-label="Number keypad">
+        <button type="button" class="key" data-digit="1">1</button>
+        <button type="button" class="key" data-digit="2">2</button>
+        <button type="button" class="key" data-digit="3">3</button>
+        <button type="button" class="key" data-digit="4">4</button>
+        <button type="button" class="key" data-digit="5">5</button>
+        <button type="button" class="key" data-digit="6">6</button>
+        <button type="button" class="key" data-digit="7">7</button>
+        <button type="button" class="key" data-digit="8">8</button>
+        <button type="button" class="key" data-digit="9">9</button>
+        <button type="button" class="key key-action" id="clear-pin-btn" aria-label="Clear passcode">CLR</button>
+        <button type="button" class="key" data-digit="0">0</button>
+        <button type="button" class="key key-action" id="backspace-btn" aria-label="Delete last digit">DEL</button>
+      </div>
+      <p class="desktop-hint">Turn on desktop view for the best experience</p>
+    </div>
+    <button id="theme-pill" type="button" class="theme-orb" role="switch" aria-checked="false" aria-label="Purple theme">
+      <span class="orb-face">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="48" fill="#ab1837"/>
+          <path d="M50 2 A48 48 0 0 1 50 98 A24 24 0 0 1 50 50 A24 24 0 0 0 50 2Z" fill="#8f4dff"/>
+        </svg>
+      </span>
+      <span class="orb-orbit" aria-hidden="true"></span>
+    </button>
+  </section>
+
+  <!-- 3. Play Stage & Glassy Photo View -->
+  <section id="memory-screen" class="screen" aria-label="Memories stage">
+    <div id="stage-fade" class="stage-fade">
+      <!-- Shown immediately after unlock: ONLY the centered play button -->
+      <div id="play-gate" class="play-gate">
+        <button id="play-btn" type="button" class="play-btn" aria-label="Play">
+          <svg class="face" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        </button>
+      </div>
+
+      <!-- Shown after clicking Play -->
+      <div id="player-view" class="player-view" hidden>
+        <div class="page-one">
+        <header class="top-bar">
+          <div class="track-info">
+            <span class="track-artist">LIFETIME — BEN&amp;BEN</span>
+            <span id="track-status" class="track-status">Now Playing</span>
+          </div>
+
+          <div class="seek-wrap">
+            <span id="current-time" class="time-label">0:00</span>
+            <input
+              id="seek-bar"
+              class="seek-bar"
+              type="range"
+              min="0"
+              max="155"
+              step="0.1"
+              value="0"
+              aria-label="Seek music"
+            />
+            <span id="duration-time" class="time-label">2:35</span>
+          </div>
+
+          <div class="controls">
+            <button id="toggle-play-btn" type="button" class="icon-btn primary" aria-label="Pause">
+              <span id="toggle-icon" class="icon-pause"></span>
+            </button>
+            <button id="next-photo-btn" type="button" class="icon-btn" aria-label="Next photo">
+              <span class="icon-next"></span>
+            </button>
+            <button id="lock-now-btn" type="button" class="lock-pill">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/>
+              </svg>
+              <span>Lock</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="center-stage">
+          <div class="heart-wrap">
+            <canvas id="heart-canvas" role="button" tabindex="0" aria-label="Purple ribbon heart. Tap it for a secret."></canvas>
+            <svg id="secret" class="secret" viewBox="0 0 968 1036" aria-live="polite">
+              <path id="secret-curve" d="M 385 615 Q 475 600 575 582" fill="none" />
+              <text text-anchor="middle"><textPath id="secret-text" href="#secret-curve" startOffset="50%"></textPath></text>
+            </svg>
+          </div>
+
+          <div class="side-column">
+            <div class="collage">
+              <figure class="frame frame-big"><img src="./photos/50.jpg" alt="Memory" /></figure>
+              <figure class="frame frame-top"><img src="./photos/01.jpg" alt="Memory" /></figure>
+              <figure class="frame frame-bottom"><img src="./photos/45.jpg" alt="Memory" /></figure>
+            </div>
+
+          </div>
+        </main>
+
+          <div id="lyrics-box" class="lyrics-box" aria-live="polite">
+            <p id="lyric-line" class="lyric-line"></p>
+          </div>
+        </div>
+
+        <div class="divider" aria-hidden="true"><span>✦</span><span>♥</span><span>✦</span></div>
+
+        <section id="garden" class="garden" aria-label="Flowers for Mina">
+          <h2 class="garden-title">Flowers for You</h2>
+          <canvas id="garden-canvas" role="img" aria-label="A glowing purple bouquet of roses, tulips, lilies, daisies and lavender"></canvas>
+        </section>
+
+        <div class="divider" aria-hidden="true"><span>✦</span><span>♥</span><span>✦</span></div>
+
+        <section id="moment" class="moment" aria-label="A moment to remember">
+          <div class="memories">
+            <figure class="shot shot-back" style="left:20.8%;top:29.3%;width:58.3%;height:43.0%;--r:0deg;--n:0"><div class="card"><div class="mat"><img src="./photos/small/18.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:15.0%;top:9.2%;width:17.8%;height:25.7%;--r:-9deg;--n:1"><div class="card"><div class="mat"><img src="./photos/small/22.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:32.5%;top:8.0%;width:17.8%;height:26.0%;--r:-1deg;--n:2"><div class="card"><div class="mat"><img src="./photos/small/52.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:50.6%;top:10.2%;width:16.7%;height:24.3%;--r:9deg;--n:3"><div class="card"><div class="mat"><img src="./photos/small/16.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:67.1%;top:10.0%;width:17.5%;height:26.0%;--r:14deg;--n:4"><div class="card"><div class="mat"><img src="./photos/small/17.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:7.4%;top:28.8%;width:16.9%;height:25.0%;--r:-4deg;--n:5"><div class="card"><div class="mat"><img src="./photos/small/53.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:8.5%;top:49.5%;width:16.9%;height:24.3%;--r:5deg;--n:6"><div class="card"><div class="mat"><img src="./photos/small/02.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:75.7%;top:27.2%;width:16.4%;height:28.3%;--r:11deg;--n:7"><div class="card"><div class="mat"><img src="./photos/small/24.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:74.9%;top:50.2%;width:16.9%;height:24.3%;--r:-5deg;--n:8"><div class="card"><div class="mat"><img src="./photos/small/54.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:16.1%;top:69.5%;width:17.2%;height:25.0%;--r:-11deg;--n:9"><div class="card"><div class="mat"><img src="./photos/small/25.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:33.2%;top:68.3%;width:17.5%;height:24.0%;--r:-3deg;--n:10"><div class="card"><div class="mat"><img src="./photos/small/27.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:50.6%;top:67.0%;width:17.2%;height:25.3%;--r:-10deg;--n:11"><div class="card"><div class="mat"><img src="./photos/small/14.jpg" alt="Memory" /></div></div></figure>
+            <figure class="shot" style="left:67.6%;top:70.0%;width:17.5%;height:24.0%;--r:6deg;--n:12"><div class="card"><div class="mat"><img src="./photos/small/13.jpg" alt="Memory" /></div></div></figure>
+            <svg class="doodles" viewBox="0 0 720 600" aria-hidden="true"><g transform="translate(78 108) scale(0.9)"><g class="spin"><path pathLength="1" class="petal" transform="rotate(0)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(72)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(144)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(216)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(288)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><circle r="4" class="dot"/></g></g><g transform="translate(652 128) scale(0.9)"><g class="spin"><path pathLength="1" class="petal" transform="rotate(0)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(72)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(144)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(216)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(288)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><circle r="4" class="dot"/></g></g><g transform="translate(238 556) scale(0.9)"><g class="spin"><path pathLength="1" class="petal" transform="rotate(0)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(72)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(144)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(216)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(288)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><circle r="4" class="dot"/></g></g><g transform="translate(668 318) scale(0.55)"><g class="spin"><path pathLength="1" class="petal" transform="rotate(0)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(72)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(144)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(216)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><path pathLength="1" class="petal" transform="rotate(288)" d="M0 0 C-14 -8 -15 -26 -5 -28 L0 -22 L5 -28 C15 -26 14 -8 0 0Z"/><circle r="4" class="dot"/></g></g><path class="dash" d="M196 12 C 228 0, 268 2, 298 10"/><path class="dash" d="M650 40 C 690 60, 714 92, 708 126"/><path class="dash" d="M14 470 C 8 520, 44 562, 100 574"/><path class="dash" d="M622 560 C 640 590, 682 582, 676 558 C 670 540, 650 552, 660 568 C 668 580, 694 582, 712 572"/><path class="twinkle" style="--t:0.0s" d="M20 143Q20 152 29 152Q20 152 20 161Q20 152 11 152Q20 152 20 143Z"/><path class="twinkle" style="--t:0.4s" d="M358 -3Q358 6 367 6Q358 6 358 15Q358 6 349 6Q358 6 358 -3Z"/><path class="twinkle" style="--t:0.8s" d="M712 231Q712 240 721 240Q712 240 712 249Q712 240 703 240Q712 240 712 231Z"/><path class="twinkle" style="--t:1.2s" d="M368 583Q368 592 377 592Q368 592 368 601Q368 592 359 592Q368 592 368 583Z"/><path class="twinkle" style="--t:1.6s" d="M668 511Q668 520 677 520Q668 520 668 529Q668 520 659 520Q668 520 668 511Z"/><path class="twinkle" style="--t:2.0s" d="M218 181Q218 190 227 190Q218 190 218 199Q218 190 209 190Q218 190 218 181Z"/></svg>
+            <p class="note note-moment">Every little moment<br />with you…</p>
+            </div>
+
+          <div class="moment-words">
+            <span class="quote quote-open" aria-hidden="true">“</span>
+            <p class="moment-date">10 · 23 · 26</p>
+            <div class="lead-row">
+              <p class="moment-lead" data-letters>I love your</p>
+              <div class="music-pill">
+                <div class="pill-top">
+                  <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <span class="pill-title"><small>Lifetime — Ben&amp;Ben</small>Now Playing</span>
+                  <button id="pill-btn" type="button" aria-label="Play or pause">❚❚</button>
+                </div>
+                <div class="pill-time">
+                  <span id="pill-now">0:00</span>
+                  <span class="pill-bar"><span id="pill-fill"></span></span>
+                  <span>2:35</span>
+                </div>
+              </div>
+            </div>
+            <p class="moment-big" data-letters>beautiful eyes,</p>
+            <div class="name-row">
+              <span class="stardust" aria-hidden="true"></span>
+              <p class="moment-name" data-letters>Mina</p>
+              <span class="quote quote-close" aria-hidden="true">”</span>
+            </div>
+            <svg class="flourish" viewBox="0 0 300 56" aria-hidden="true">
+              <path pathLength="1" d="M6 36 C 60 52, 104 30, 150 50 C 122 34, 116 8, 134 7 C 144 6, 150 13, 150 20 C 150 13, 156 6, 166 7 C 184 8, 178 34, 150 50 C 196 30, 240 52, 294 36" />
+            </svg>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <audio id="bg-audio" preload="auto" src="./music/lifetime.mp3"></audio>
+  <script src="heart/shapes.js"></script>
+  <script src="heart/heart.js"></script>
+  <script src="garden.js"></script>
+  <script src="app.js"></script>
+  <script src="decor.js"></script>
+</body>
+</html>
