@@ -653,10 +653,11 @@ face.innerHTML = `
     <radialGradient id="blush"><stop offset="0" stop-color="#ff8fc4" stop-opacity="0.95"/><stop offset="1" stop-color="#ff8fc4" stop-opacity="0"/></radialGradient>
     <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3f3"/><stop offset="0.55" stop-color="#f7a9d6"/><stop offset="1" stop-color="#c973bd"/></linearGradient>
   </defs>
+  <g class="stars"><path fill="#b794e8" d="M107 1Q107 8 114 8Q107 8 107 15Q107 8 100 8Q107 8 107 1Z"/><path fill="#f29ac9" d="M116 18Q116 22 120 22Q116 22 116 26Q116 22 112 22Q116 22 116 18Z"/><path fill="#b794e8" d="M-28 46.2Q-28 50 -24.2 50Q-28 50 -28 53.8Q-28 50 -31.8 50Q-28 50 -28 46.2Z"/><path fill="#7d66a8" d="M-11 22Q-11 25 -8 25Q-11 25 -11 28Q-11 25 -14 25Q-11 25 -11 22Z"/><path fill="#f29ac9" d="M-17 73.8Q-17 78 -12.8 78Q-17 78 -17 82.2Q-17 78 -21.2 78Q-17 78 -17 73.8Z"/><path fill="#f29ac9" d="M-6 85Q-6 92 1 92Q-6 92 -6 99Q-6 92 -13 92Q-6 92 -6 85Z"/><path fill="#b794e8" d="M104 83Q104 87 108 87Q104 87 104 91Q104 87 100 87Q104 87 104 83Z"/><path fill="#7d66a8" d="M111 75.6Q111 78 113.4 78Q111 78 111 80.4Q111 78 108.6 78Q111 78 111 75.6Z"/><path fill="#8b72b8" d="M126 47Q126 50 129 50Q126 50 126 53Q126 50 123 50Q126 50 126 47Z"/></g>
   <path class="cheek" /><path class="cheek" />
   <path class="dent" /><path class="ink" />
   <path class="dent line" /><path class="ink line" />
-  <path class="lash" />
+  <path class="lid" /><path class="lash" />
   <path class="glint" />
   <path class="love" /><path class="beauty" />
   <g class="hair-bow">
@@ -730,14 +731,17 @@ function drawFace(now) {
   const open = phase < 0.2 ? Math.max(0.08, Math.abs(phase - 0.1) / 0.1) : 1;
 
   const leftEye = shape(arc(-17, -9, 6.5, 10 * open, 0, Math.PI * 2), true);
-  const rightEye = shape(arc(17, -9, 8, 8.5 * open, 0, Math.PI), true); // half open
-  const lid = shape([[7, -9], [12, -9.4], [17, -9.6], [22, -9.4], [27, -9]]);
-  const smile = shape(arc(0, 9, 14, 11, Math.PI * 0.18, Math.PI * 0.82));
+  const rightEye = shape(
+    arc(15, -7, 8, 8 * open, 0, Math.PI).concat(arc(15, -7, 8, 5 * open, Math.PI, Math.PI * 2)), true);
+  const lidY = (y) => -7 + (y + 7) * open;
+  const lid = shape([[5, -5.5], [8, -10], [13, -12.2], [19, -12.2], [25, -11]].map(([x, y]) => [x, lidY(y)]));
+  const smile = shape(arc(-2.5, 7, 15, 15, Math.PI * 0.2, Math.PI * 0.8));
 
   inkFill.setAttribute('d', leftEye + rightEye);
   dentFill.setAttribute('d', leftEye + rightEye);
-  inkLine.setAttribute('d', lid + smile);
-  dentLine.setAttribute('d', lid + smile);
+  inkLine.setAttribute('d', smile);
+  face.querySelector('.lid').setAttribute('d', lid);
+  dentLine.setAttribute('d', smile);
   cheeks[0].setAttribute('d', shape(arc(-28, 5, 12, 8, 0, Math.PI * 2), true));
   cheeks[1].setAttribute('d', shape(arc(28, 5, 12, 8, 0, Math.PI * 2), true));
   // two curled lashes that grow out of the edge of the eye and close with it
@@ -751,12 +755,14 @@ function drawFace(now) {
   };
   lashes.setAttribute('d',
     lash([-20.3, -17.4], [-25.2, -17], [-27.6, -22.6], [-26, -15.2], [-22, -14.6]) +
-    lash([-22.6, -13.6], [-27, -12.4], [-30.8, -16.4], [-28, -10.4], [-23.4, -11]));
-  glints.setAttribute('d', (open > 0.6 ? sparkle(-18.5, -13, 4) + sparkle(-14.5, -5.5, 2) : '') + sparkle(-30, 3, 3.6));
-  loveMarks.setAttribute('d', tinyHeart(28, 5, 3.2) + tinyHeart(34, -1, 2.3));
-  beauty.setAttribute('d', tinyHeart(18, 10, 1.6));
+    lash([-22.6, -13.6], [-27, -12.4], [-30.8, -16.4], [-28, -10.4], [-23.4, -11]) +
+    lash([19, -12.8], [24, -13.5], [27.5, -17], [27, -12], [23, -10.5]) +
+    lash([22, -11], [27, -12], [31.5, -11.5], [28, -8.5], [22.5, -8.5]));
+  glints.setAttribute('d', (open > 0.6 ? sparkle(-18.5, -13, 4) + sparkle(-14.5, -5.5, 2) + sparkle(12.5, -7.5, 3) + sparkle(19, -3.6, 1.7) : '') + sparkle(-33, 4, 3.6));
+  loveMarks.setAttribute('d', tinyHeart(26, 6, 3.5) + tinyHeart(33, 0, 2.4));
+  beauty.setAttribute('d', tinyHeart(16, 11, 1.6));
   const [bx, by] = onBall(-27, -37).split(' ');
-  hairBow.setAttribute('transform', `translate(${bx} ${by}) rotate(${-24 + lookX * 12})`);
+  hairBow.setAttribute('transform', `translate(${bx} ${by}) rotate(${-25 + lookX * 12}) scale(1.08)`);
 
   playBtn.style.setProperty('--shine-x', `${32 + lookX * 26}%`);
   playBtn.style.setProperty('--shine-y', `${26 + lookY * 26}%`);
