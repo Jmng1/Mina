@@ -1492,3 +1492,42 @@ body {
 @media (max-width: 500px) {
   .desktop-hint { padding: 0 80px; }
 }
+
+/* ---------- Short landscape screens: clock on the left, keypad on the right ---------- */
+@media (orientation: landscape) and (max-height: 720px) {
+  #lock-screen {
+    padding: 10px 76px; /* leaves room for the theme button */
+    place-items: safe center;
+    overflow-y: auto;
+  }
+  #lock-screen .lock-wrap {
+    /* keys shrink with the screen height so all four rows always fit */
+    --gap: min(14px, 2.4vh);
+    --key: min(86px, calc((100vh - 20px - 3 * var(--gap)) / 4));
+    --key: min(86px, calc((100dvh - 20px - 3 * var(--gap)) / 4));
+    width: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 260px) auto;
+    grid-template-rows: 1fr repeat(6, auto) 1fr;
+    column-gap: clamp(20px, 6vw, 80px);
+  }
+  .lock-wrap > * { grid-column: 1; }
+  .lock-wrap > .lock-time { grid-row: 2; }
+  .lock-wrap > h2 { grid-row: 3; }
+  .lock-wrap > .subtitle { grid-row: 4; margin-bottom: 0; }
+  .lock-wrap > .pin-dots { grid-row: 5; margin-top: min(22px, 4vh); }
+  .lock-wrap > .lock-error { grid-row: 6; margin-bottom: 0; }
+  .lock-wrap > .desktop-hint { grid-row: 7; margin-top: min(18px, 3vh); padding: 0; }
+  .lock-wrap > .desktop-hint { text-wrap: balance; }
+  .lock-wrap > h2 { white-space: nowrap; font-size: clamp(1.25rem, 4vw, 1.65rem); }
+  .lock-wrap > .subtitle { white-space: nowrap; font-size: clamp(0.8rem, 2.5vw, 0.95rem); }
+  .lock-wrap > .keypad {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    grid-template-columns: repeat(3, var(--key));
+    gap: var(--gap);
+  }
+  .key { font-size: clamp(1rem, calc(var(--key) * 0.3), 1.45rem); }
+  .key-action { font-size: 0.75rem; }
+}
